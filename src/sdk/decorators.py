@@ -7,12 +7,21 @@ from numbers import Real
 from typing import Callable, Optional
 
 
+TIMEOUT_ERROR = "timeout must be a positive finite number"
+
+
 def task(name: Optional[str] = None, retries: int = 0, timeout: int = 300):
     """Decorator for marking a method as an agent task handler."""
     if isinstance(timeout, bool) or not isinstance(timeout, Real):
-        raise TypeError("timeout must be a positive finite number")
-    if not math.isfinite(timeout) or timeout <= 0:
-        raise ValueError("timeout must be a positive finite number")
+        raise TypeError(TIMEOUT_ERROR)
+
+    try:
+        finite_timeout = math.isfinite(timeout)
+    except OverflowError as exc:
+        raise ValueError(TIMEOUT_ERROR) from exc
+
+    if not finite_timeout or timeout <= 0:
+        raise ValueError(TIMEOUT_ERROR)
 
     def decorator(func: Callable) -> Callable:
         func.__task_config__ = {
