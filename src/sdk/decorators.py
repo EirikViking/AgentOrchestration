@@ -1,16 +1,18 @@
 """SDK decorators for agent definitions."""
 
-import functools
 import asyncio
+import functools
+import math
+from numbers import Real
 from typing import Callable, Optional
 
 
 def task(name: Optional[str] = None, retries: int = 0, timeout: int = 300):
     """Decorator for marking a method as an agent task handler."""
-    if isinstance(timeout, bool) or not isinstance(timeout, (int, float)):
-        raise TypeError("timeout must be a number (int or float)")
-    if timeout <= 0:
-        raise ValueError("timeout must be strictly positive")
+    if isinstance(timeout, bool) or not isinstance(timeout, Real):
+        raise TypeError("timeout must be a positive finite number")
+    if not math.isfinite(timeout) or timeout <= 0:
+        raise ValueError("timeout must be a positive finite number")
 
     def decorator(func: Callable) -> Callable:
         func.__task_config__ = {
